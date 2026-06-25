@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 3 ICT Quiz Competition</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#f4f7fc;
+padding:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:#fff;
+padding:20px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(0,0,0,.15);
+}
+
+h1{
+text-align:center;
+color:#0a4d9c;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+margin-bottom:15px;
+font-weight:bold;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+
+#timer{
+background:#ffebee;
+padding:10px 15px;
+border-radius:8px;
+font-size:20px;
+font-weight:bold;
+color:red;
+}
+
+.navigator{
+display:grid;
+grid-template-columns:repeat(10,1fr);
+gap:5px;
+margin-bottom:20px;
+}
+
+.nav-btn{
+padding:8px;
+border:none;
+background:#e0e0e0;
+cursor:pointer;
+border-radius:5px;
+font-weight:bold;
+}
+
+.nav-btn.active{
+background:#0a4d9c;
+color:white;
+}
+
+.question-box{
+background:#f8f9ff;
+padding:20px;
+border-radius:10px;
+border-left:5px solid #0a4d9c;
+}
+
+#question{
+font-size:20px;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+.option{
+display:block;
+margin:10px 0;
+padding:12px;
+border:1px solid #ccc;
+border-radius:8px;
+cursor:pointer;
+}
+
+.option:hover{
+background:#eef4ff;
+}
+
+.correct{
+background:#d4edda;
+border-color:green;
+}
+
+.wrong{
+background:#f8d7da;
+border-color:red;
+}
+
+.feedback{
+margin-top:15px;
+padding:12px;
+border-radius:8px;
+font-weight:bold;
+}
+
+.controls{
+display:flex;
+justify-content:center;
+gap:10px;
+margin-top:20px;
+flex-wrap:wrap;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.prev{background:#6c757d;color:white;}
+.next{background:#0a4d9c;color:white;}
+.submit{background:#28a745;color:white;}
+
+#result{
+display:none;
+margin-top:25px;
+padding:20px;
+background:#eef8ee;
+border-radius:10px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px;
+text-align:center;
+}
+
+th{
+background:#0a4d9c;
+color:white;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>GRADE 3 ICT QUIZ COMPETITION</h1>
+<div class="subtitle">40 Questions | Age 8+ Learners</div>
+
+<div class="topbar">
+<div><strong>Question:</strong> <span id="qnum">1</span>/40</div>
+<div id="timer">40</div>
+</div>
+
+<div class="navigator" id="navigator"></div>
+
+<div class="question-box">
+<div id="question"></div>
+<div id="options"></div>
+<div id="feedback"></div>
+</div>
+
+<div class="controls">
+<button class="prev" onclick="prevQuestion()">Previous</button>
+<button class="next" onclick="nextQuestion()">Next</button>
+<button class="submit" onclick="showResult()">Submit</button>
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:"1. Which device stores computer files?",
+o:["Monitor","Disk Drive","Mouse","Keyboard"],
+a:1,
+e:"Disk drives are used for storing files and data."
+},
+{
+q:"2. A floppy disk is mainly used for?",
+o:["Cooking","Data Storage","Printing","Typing"],
+a:1,
+e:"A floppy disk stores computer data."
+},
+{
+q:"3. CD-ROM means?",
+o:["Compact Disk Read Only Memory","Computer Disk","Copy Disk","Control Disk"],
+a:0,
+e:"CD-ROM stands for Compact Disk Read Only Memory."
+},
+{
+q:"4. Which device can write data to a CD?",
+o:["CD Writer","Mouse","Scanner","Speaker"],
+a:0,
+e:"A CD Writer can save data onto a CD."
+},
+{
+q:"5. Which part of Windows shows icons?",
+o:["Desktop","Printer","CPU","USB"],
+a:0,
+e:"Icons are displayed on the Desktop."
+},
+{
+q:"6. Which key moves the cursor to a new line?",
+o:["Spacebar","Enter","Shift","Caps Lock"],
+a:1,
+e:"The Enter key starts a new line."
+},
+{
+q:"7. Borders are used to?",
+o:["Decorate pages","Delete text","Print files","Open folders"],
+a:0,
+e:"Borders make documents attractive."
+},
+{
+q:"8. Shading adds?",
+o:["Colour background","Deletes text","Changes printer","Stores files"],
+a:0,
+e:"Shading adds colour behind text."
+},
+{
+q:"9. Mail Merge is used to?",
+o:["Send many letters","Play games","Draw pictures","Type faster"],
+a:0,
+e:"Mail Merge creates many letters quickly."
+},
+{
+q:"10. Spelling and Grammar tool helps to?",
+o:["Check mistakes","Delete files","Print pages","Store data"],
+a:0,
+e:"It finds spelling and grammar errors."
+},
+{
+q:"11. A password should be?",
+o:["Secret","Public","Shared","Displayed"],
+a:0,
+e:"Passwords must remain secret."
+},
+{
+q:"12. Page Break starts?",
+o:["New page","New folder","New disk","New icon"],
+a:0,
+e:"Page Break moves content to a new page."
+},
+{
+q:"13. Which key makes letters uppercase?",
+o:["Caps Lock","Tab","Esc","Alt"],
+a:0,
+e:"Caps Lock types capital letters."
+},
+{
+q:"14. Which is an input device?",
+o:["Keyboard","Monitor","Printer","Speaker"],
+a:0,
+e:"Keyboard is used to enter data."
+},
+{
+q:"15. Which stores more data?",
+o:["CD-ROM","Paper","Pencil","Book"],
+a:0,
+e:"CD-ROM stores digital information."
+},
+{
+q:"16. Double-clicking an icon usually?",
+o:["Opens it","Deletes it","Prints it","Moves it"],
+a:0,
+e:"Double-clicking opens files or programs."
+},
+{
+q:"17. The Spacebar is used to?",
+o:["Insert spaces","Delete text","Save files","Open windows"],
+a:0,
+e:"It creates spaces between words."
+},
+{
+q:"18. Which is NOT storage media?",
+o:["Mouse","CD","Floppy Disk","Hard Disk"],
+a:0,
+e:"Mouse is an input device."
+},
+{
+q:"19. Which key removes text left of cursor?",
+o:["Backspace","Ctrl","Shift","Tab"],
+a:0,
+e:"Backspace deletes characters."
+},
+{
+q:"20. Windows desktop background is called?",
+o:["Wallpaper","Folder","Icon","Menu"],
+a:0,
+e:"Wallpaper is the desktop background."
+},
+{
+q:"21. Which icon looks like a bin?",
+o:["Recycle Bin","Folder","Browser","Paint"],
+a:0,
+e:"Recycle Bin stores deleted files."
+},
+{
+q:"22. CD Writer can?",
+o:["Read and Write","Only Print","Only Scan","Only Type"],
+a:0,
+e:"CD Writers can read and write CDs."
+},
+{
+q:"23. Good typing means?",
+o:["Looking less at keyboard","Typing slowly","Using one finger","Random keys"],
+a:0,
+e:"Touch typing improves speed."
+},
+{
+q:"24. Which key is used before typing capital letter once?",
+o:["Shift","Tab","Esc","Delete"],
+a:0,
+e:"Shift creates one uppercase letter."
+},
+{
+q:"25. Which part of a window shows title?",
+o:["Title Bar","Taskbar","Desktop","Border"],
+a:0,
+e:"Title Bar displays program name."
+},
+{
+q:"26. Mail Merge combines?",
+o:["Document and data","Mouse and printer","CD and disk","Keyboard and monitor"],
+a:0,
+e:"Mail Merge joins data with documents."
+},
+{
+q:"27. Grammar checker finds?",
+o:["Sentence errors","Virus","Folders","Icons"],
+a:0,
+e:"Grammar checker corrects language mistakes."
+},
+{
+q:"28. Strong password contains?",
+o:["Letters and numbers","Only name","Only birthday","Only word"],
+a:0,
+e:"Strong passwords are harder to guess."
+},
+{
+q:"29. Floppy disks are usually?",
+o:["Portable","Heavy","Large","Metal"],
+a:0,
+e:"Floppy disks are portable storage devices."
+},
+{
+q:"30. Which opens Start Menu?",
+o:["Start Button","Recycle Bin","Mouse Pad","CD Drive"],
+a:0,
+e:"Start button opens Windows menu."
+},
+{
+q:"31. Which key moves cursor to next space?",
+o:["Tab","Shift","Ctrl","Alt"],
+a:0,
+e:"Tab moves cursor forward."
+},
+{
+q:"32. Borders can be added to?",
+o:["Pages","Text","Tables","All of these"],
+a:3,
+e:"Borders can be applied in many places."
+},
+{
+q:"33. Which helps make certificates quickly?",
+o:["Mail Merge","Paint","Calculator","Speaker"],
+a:0,
+e:"Mail Merge automates document creation."
+},
+{
+q:"34. What should you never share?",
+o:["Password","Homework","Books","Pencil"],
+a:0,
+e:"Passwords should remain private."
+},
+{
+q:"35. Which storage is older?",
+o:["Floppy Disk","SSD","Cloud","USB"],
+a:0,
+e:"Floppy disks are older technology."
+},
+{
+q:"36. Which key starts a new paragraph?",
+o:["Enter","Ctrl","Alt","Esc"],
+a:0,
+e:"Enter creates a new paragraph."
+},
+{
+q:"37. Desktop icons help users?",
+o:["Open programs","Cook food","Drive cars","Play football"],
+a:0,
+e:"Icons provide quick access."
+},
+{
+q:"38. Which is a storage device?",
+o:["Hard Disk","Monitor","Printer","Speaker"],
+a:0,
+e:"Hard Disk stores data."
+},
+{
+q:"39. What happens after a page break?",
+o:["New page begins","Computer shuts down","Text deleted","CD opens"],
+a:0,
+e:"Page Break starts another page."
+},
+{
+q:"40. Spelling checker helps find?",
+o:["Wrongly spelled words","Passwords","Folders","Windows"],
+a:0,
+e:"It identifies spelling mistakes."
+}
+
+];
+
+let current=0;
+let answers=new Array(questions.length).fill(null);
+let timeLeft=40;
+let timer;
+
+const question=document.getElementById("question");
+const options=document.getElementById("options");
+const feedback=document.getElementById("feedback");
+
+function buildNav(){
+let nav=document.getElementById("navigator");
+questions.forEach((q,i)=>{
+let btn=document.createElement("button");
+btn.className="nav-btn";
+btn.innerText=i+1;
+btn.onclick=()=>showQuestion(i);
+nav.appendChild(btn);
+});
+}
+
+function startTimer(){
+clearInterval(timer);
+timeLeft=40;
+document.getElementById("timer").innerText=timeLeft;
+
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("timer").innerText=timeLeft;
+
+if(timeLeft<=0){
+clearInterval(timer);
+nextQuestion();
+}
+},1000);
+}
+
+function showQuestion(index){
+current=index;
+
+document.getElementById("qnum").innerText=index+1;
+
+question.innerHTML=questions[index].q;
+options.innerHTML="";
+feedback.innerHTML="";
+
+document.querySelectorAll(".nav-btn").forEach(btn=>btn.classList.remove("active"));
+document.querySelectorAll(".nav-btn")[index].classList.add("active");
+
+questions[index].o.forEach((opt,i)=>{
+let div=document.createElement("div");
+div.className="option";
+div.innerHTML=`${String.fromCharCode(65+i)}. ${opt}`;
+
+div.onclick=()=>{
+answers[index]=i;
+
+if(i===questions[index].a){
+div.classList.add("correct");
+feedback.innerHTML=
+`<div class='feedback' style='background:#d4edda'>
+✅ Correct! ${questions[index].e}
+</div>`;
+}
+else{
+div.classList.add("wrong");
+feedback.innerHTML=
+`<div class='feedback' style='background:#f8d7da'>
+❌ Wrong. Correct Answer: ${String.fromCharCode(65+questions[index].a)}.
+<br>${questions[index].e}
+</div>`;
+}
+};
+
+options.appendChild(div);
+});
+
+startTimer();
+}
+
+function nextQuestion(){
+if(current<questions.length-1){
+showQuestion(current+1);
+}
+}
+
+function prevQuestion(){
+if(current>0){
+showQuestion(current-1);
+}
+}
+
+function showResult(){
+
+clearInterval(timer);
+
+let score=0;
+
+answers.forEach((ans,i)=>{
+if(ans===questions[i].a) score++;
+});
+
+let percent=((score/questions.length)*100).toFixed(1);
+
+let result=document.getElementById("result");
+
+result.style.display="block";
+
+result.innerHTML=`
+<h2>Quiz Result Sheet</h2>
+
+<table>
+<tr>
+<th>Total Questions</th>
+<th>Correct</th>
+<th>Wrong</th>
+<th>Percentage</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>${questions.length}</td>
+<td>${score}</td>
+<td>${questions.length-score}</td>
+<td>${percent}%</td>
+<td>${percent>=50?"PASS":"FAIL"}</td>
+</tr>
+</table>
+
+<h3 style="margin-top:15px">
+Final Score: ${score}/${questions.length}
+</h3>
+`;
+
+window.scrollTo(0,document.body.scrollHeight);
+}
+
+buildNav();
+showQuestion(0);
+
+</script>
+
+</body>
+</html>
